@@ -70,7 +70,8 @@ plutôt que de planter.
 | Productivité internet | deadlines, brief | ✅ | ☁️ cloud recommandé |
 | Communication | Discord, Instagram, appels Twilio | ✅ | ☁️ cloud recommandé |
 | Ouvrir un site / chercher dans Chrome | `browser_open` | ✅ | ✅ |
-| Vision / agentique | réservation web, lecture/action sur page, capture écran | ✅ | ❌ (vision requise) |
+| Lecture de l'écran | « c'est quoi cette erreur ? », « traduis ce texte » | ✅ | ✅ avec un modèle de vision |
+| Vision / agentique | réservation web, lecture/action sur page | ✅ | ❌ (cloud requis) |
 | Serveur MCP | domotique/PC exposés | ✅ | ✅ |
 
 \* Les outils internet complexes ne sont pas proposés au modèle local ;
@@ -99,6 +100,23 @@ ollama:
   variable d'environnement `OLLAMA_CONTEXT_LENGTH=16384`.
 - **À vérifier avec ton modèle** : commence par des lectures (« lis mes mails »,
   « j'ai quoi demain ? ») avant de lui confier des envois ou des suppressions.
+
+### Lire l'écran avec un modèle local
+
+« C'est quoi cette erreur ? » ou « traduis ce texte » : Jarvis capture la fenêtre
+active et la donne à Ollama. Il lit et explique, il ne clique jamais.
+
+```yaml
+ollama:
+  modele_vision: ""   # vide = le modèle de conversation (qwen3.5 sait lire les images)
+```
+
+- **Aucun repli cloud** : si le modèle ne convient pas, Jarvis le dit et ne capture
+  rien. Il refuse aussi les modèles « cloud » d'Ollama, qui tournent hors de chez toi.
+- **Ollama sur une autre machine** : la capture voyage jusqu'à `ollama.hote`, sans
+  chiffrement en `http`. Reste sur un réseau de confiance ou passe par un VPN.
+- **Modèle distinct** : il s'ajoute au modèle de conversation en mémoire. Si la
+  VRAM manque, Ollama les charge à tour de rôle et la réponse tarde.
 
 **En résumé** : le mode local couvre très bien la **domotique et le PC** en tout
 confidentialité ; pour la **productivité internet** et surtout les **features à

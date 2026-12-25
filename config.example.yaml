@@ -35,6 +35,8 @@ ollama:                        # mode local : modele de langage local (http://lo
                                # Ollama recent requis (le tool-calling qwen3.5 buggait sur d'anciennes versions).
   think: false                 # false = pas de "raisonnement" natif : indispensable pour la latence et les
                                # appels d'outils (sinon tres lent / rendus en texte). Laisse false.
+  modele_vision: ""            # modele qui lit l'ecran en mode local ; vide = celui de `modele`. Il doit savoir
+                               # lire les images. Un modele distinct demande de la VRAM en plus. Voir docs/local.md.
   outils_avances: []           # domaines rouverts au modele local s'il est assez puissant : ["mails", "agenda"]
                                # vide = caches (un petit modele s'y perd). Voir docs/local.md.
 
