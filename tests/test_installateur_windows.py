@@ -30,15 +30,27 @@ class InstallateurTest(unittest.TestCase):
         self.assertIn('if "%ARM64%"=="1" call :note_arm64', INSTALLEUR)
         self.assertIn("openai.cle", INSTALLEUR)
 
-    def test_lanceur_garde_la_mise_a_jour_et_uv(self):
-        self.assertIn("git pull --ff-only", LANCEUR)
+    def test_lanceurs_sans_mise_a_jour_automatique(self):
+        for nom in ("lancer_jarvis.bat", "lancer_serveur_mcp.bat"):
+            with self.subTest(nom=nom):
+                contenu = (ROOT / nom).read_text(encoding="ascii").lower()
+                for interdit in ("git pull", "git fetch", "git merge"):
+                    self.assertNotIn(interdit, contenu)
         self.assertIn('"%UV%" run python jarvis14.py', LANCEUR)
+
+    def test_nouveautes_fusionnees_seulement_apres_accord(self):
+        script = (ROOT / "recuperer_nouveautes.bat").read_text(encoding="ascii")
+        self.assertLess(script.index("choice /C ON"), script.index("git merge --no-edit"))
+        self.assertIn("git diff --quiet HEAD", script)
+        self.assertIn("git merge --abort", script)
+        self.assertNotIn("git push", script)
 
     def test_scripts_batch_en_ascii_et_crlf_imposes(self):
         attributs = (ROOT / ".gitattributes").read_text(encoding="utf-8")
         self.assertIn("*.bat text eol=crlf", attributs)
         for nom in ("INSTALLER_JARVIS.bat", "lancer_jarvis.bat", "mettre_a_jour_jarvis.bat",
-                    "scripts/trouver_uv.bat", "lancer_serveur_mcp.bat"):
+                    "scripts/trouver_uv.bat", "lancer_serveur_mcp.bat",
+                    "recuperer_nouveautes.bat"):
             with self.subTest(nom=nom):
                 (ROOT / nom).read_bytes().decode("ascii")   # cmd.exe : pas d'accents
 

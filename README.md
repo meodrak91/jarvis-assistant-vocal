@@ -151,6 +151,8 @@ Sur **Windows 11**, télécharge le dépôt puis double-clique sur
 `winget` s'ils manquent, puis Python 3.13 et les dépendances aux versions exactes de
 `uv.lock`, Chromium, et lance l'assistant de configuration (`scripts/setup.py`). Ton
 `config.yaml` existant est conservé. Ensuite, lance Jarvis avec **`lancer_jarvis.bat`**.
+Jarvis ne se met jamais à jour tout seul : **`recuperer_nouveautes.bat`** liste les
+changements du projet d'origine et ne les ajoute qu'avec ton accord.
 Sur un PC à processeur ARM (Snapdragon), Whisper local n'existe pas : Jarvis
 transcrit alors la voix avec OpenAI (clé `openai.cle`, jamais en mode local), et la
 voix Piper comme la recherche DuckDuckGo y sont indisponibles

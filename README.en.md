@@ -132,7 +132,9 @@ On **Windows 11**, download the repository and double-click
 **`INSTALLER_JARVIS.bat`**. It installs [uv](https://docs.astral.sh/uv/) and Git with
 `winget` when missing, then Python 3.13 and the exact dependency versions from
 `uv.lock`, Chromium, and runs the setup assistant (`scripts/setup.py`). An existing
-`config.yaml` is kept. Afterwards, start Jarvis with **`lancer_jarvis.bat`**. On ARM
+`config.yaml` is kept. Afterwards, start Jarvis with **`lancer_jarvis.bat`**.
+Jarvis never updates itself: **`recuperer_nouveautes.bat`** lists the upstream changes
+and only merges them if you agree. On ARM
 (Snapdragon) PCs, local Whisper does not exist: Jarvis then transcribes speech with
 OpenAI (`openai.cle`, never in local mode), and the Piper voice and DuckDuckGo search
 are unavailable there

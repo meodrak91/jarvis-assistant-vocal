@@ -45,7 +45,7 @@ where git >nul 2>&1
 if not errorlevel 1 goto :git_pret
 where winget >nul 2>&1
 if errorlevel 1 (
-    echo [AVERTISSEMENT] Git est absent : les mises a jour automatiques seront impossibles.
+    echo [AVERTISSEMENT] Git est absent : recuperer_nouveautes.bat ne marchera pas.
     goto :git_pret
 )
 echo Git est absent : installation avec winget ^(paquet officiel Git.Git^)...
