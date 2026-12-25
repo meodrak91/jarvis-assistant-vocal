@@ -66,7 +66,8 @@ plutôt que de planter.
 | Domotique / PC | Hue, scènes, OBS, stats, volume, apps | ✅ | ✅ |
 | Utilitaires | minuteur, heure, mémoire, personnalité, présence | ✅ | ✅ |
 | Météo / web | météo, recherche web | ✅ | ✅ si en ligne\* |
-| Productivité internet | Gmail, Google Agenda, deadlines, brief | ✅ | ☁️ cloud recommandé |
+| Mails et agenda | Gmail, Google Agenda | ✅ | ⚙️ à activer\*\* |
+| Productivité internet | deadlines, brief | ✅ | ☁️ cloud recommandé |
 | Communication | Discord, Instagram, appels Twilio | ✅ | ☁️ cloud recommandé |
 | Ouvrir un site / chercher dans Chrome | `browser_open` | ✅ | ✅ |
 | Vision / agentique | réservation web, lecture/action sur page, capture écran | ✅ | ❌ (vision requise) |
@@ -75,6 +76,29 @@ plutôt que de planter.
 \* Les outils internet complexes ne sont pas proposés au modèle local ;
 `browser_open` est l'exception volontaire pour une navigation explicitement demandée. Plus généralement,
 échouent proprement avec un message clair s'il n'y a pas de réseau.
+
+\*\* Désactivés par défaut : voir ci-dessous.
+
+### Mails et agenda avec un modèle local puissant
+
+Un petit modèle s'embrouille avec ces outils : ils lui sont donc cachés. Si ton
+modèle est assez puissant, rouvre-les dans `config.yaml` puis relance Jarvis :
+
+```yaml
+ollama:
+  outils_avances: ["mails", "agenda"]   # ou un seul des deux
+```
+
+- **Aucune confirmation n'est retirée** : envoi, corbeille et suppression
+  redemandent un oui à chaque fois ; la création d'un rendez-vous aussi, sauf si
+  tu as répondu « oui, toujours ».
+- **En mode local, le contenu n'est envoyé à aucun fournisseur d'IA.** Mails et agenda restent
+  chez Google : Jarvis s'y connecte, il faut donc Internet.
+- **Contexte du modèle** : trop court, Ollama coupe le début de l'échange et le
+  modèle oublie ses consignes. Augmente-le côté serveur, par exemple avec la
+  variable d'environnement `OLLAMA_CONTEXT_LENGTH=16384`.
+- **À vérifier avec ton modèle** : commence par des lectures (« lis mes mails »,
+  « j'ai quoi demain ? ») avant de lui confier des envois ou des suppressions.
 
 **En résumé** : le mode local couvre très bien la **domotique et le PC** en tout
 confidentialité ; pour la **productivité internet** et surtout les **features à

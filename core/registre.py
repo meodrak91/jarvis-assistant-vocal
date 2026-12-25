@@ -120,18 +120,49 @@ _NON_LOCAUX = {
     "get_mentions_summary", "get_channel_summary",
 }
 
+# Domaines que l'on peut rouvrir au modele local quand il est assez puissant
+# (config ollama.outils_avances). Seule la visibilite change : confirmations,
+# niveaux N2/N3 et balisage des contenus externes restent identiques.
+_OUTILS_AVANCES = {
+    "mails": frozenset({"lire_mails", "lire_mail", "preparer_mail", "envoyer_mail",
+                        "mettre_a_la_corbeille"}),
+    "agenda": frozenset({"get_events", "create_event", "delete_event"}),
+}
+
+
+def _caches_au_modele_local():
+    """Outils a cacher au modele local, moins les domaines rouverts en config."""
+    from core.config import reglage
+    domaines = reglage("ollama.outils_avances", []) or []
+    if isinstance(domaines, str):
+        domaines = [domaines]
+    if not isinstance(domaines, (list, tuple)):
+        LOG.warning("ollama.outils_avances ignore : une liste est attendue")
+        return _NON_LOCAUX
+    ouverts = set()
+    for domaine in domaines:
+        noms = _OUTILS_AVANCES.get(str(domaine).strip().lower())
+        if noms is None:
+            LOG.warning("ollama.outils_avances : domaine inconnu « %s » (possibles : %s)",
+                        domaine, ", ".join(_OUTILS_AVANCES))
+            continue
+        ouverts |= noms
+    return _NON_LOCAUX - ouverts
+
 
 def schemas_api(local_seulement=False, modules=None):
     """Schemas au format Anthropic (name, description, input_schema).
 
     local_seulement=True : ne renvoie que les outils utilisables par un modele
-    local (mode Ollama), en excluant les outils internet/vision (_NON_LOCAUX).
+    local (mode Ollama), en excluant les outils internet/vision (_NON_LOCAUX), sauf
+    les domaines rouverts par ollama.outils_avances.
     modules : ensemble optionnel de domaines (noms de fichiers dans tools/).
     None conserve tout le catalogue ; un ensemble vide n'expose aucun outil.
     """
+    caches = _caches_au_modele_local() if local_seulement else frozenset()
     return [{"name": o.nom, "description": o.description, "input_schema": o.parametres}
             for o in _REGISTRE.values()
-            if not (local_seulement and o.nom in _NON_LOCAUX)
+            if o.nom not in caches
             and (modules is None or o.module in modules)]
 
 
